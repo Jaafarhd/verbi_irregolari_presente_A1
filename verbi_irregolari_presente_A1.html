@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Verbi irregolari – Presente</title>
+  <style>
+    :root {
+      --bg: #081120;
+      --panel: rgba(14, 24, 43, 0.92);
+      --panel2: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.10);
+      --text: #eef4ff;
+      --muted: rgba(238,244,255,0.72);
+      --accent: #69a8ff;
+      --accent2: #55d6a7;
+      --good: #38d286;
+      --bad: #ff6b78;
+      --shadow: 0 18px 42px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 10% 0%, rgba(105,168,255,.17), transparent 55%),
+        radial-gradient(800px 500px at 100% 10%, rgba(85,214,167,.12), transparent 55%),
+        linear-gradient(180deg, #07101d, var(--bg));
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .hidden { display: none; }
+    h1, h2, h3, p { margin: 0; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .title p { color: var(--muted); margin-top: 6px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-variant-numeric: tabular-nums;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .verb-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .verb-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(105,168,255,.45);
+      background: linear-gradient(180deg, rgba(105,168,255,.12), rgba(255,255,255,.03));
+    }
+    .verb-btn .small { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--panel2);
+    }
+    .conj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .cell {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255,255,255,.04);
+    }
+    .cell .label { color: var(--muted); font-size: 12px; }
+    .cell .value { font-size: 18px; margin-top: 4px; }
+    .bigverb {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+    .sub {
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.55;
+    }
+    .progress {
+      margin-top: 14px;
+      height: 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(0,0,0,.22);
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .question {
+      margin-top: 16px;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+    .opts {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    label.opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
+      cursor: pointer;
+      transition: transform .08s ease, border-color .12s ease;
+    }
+    label.opt:hover {
+      transform: translateY(-1px);
+      border-color: rgba(105,168,255,.42);
+    }
+    .actions {
+      display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    button.nav {
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(105,168,255,.16);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.nav:disabled { opacity: .5; cursor: not-allowed; }
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .score {
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    .good { color: var(--good); }
+    .bad { color: var(--bad); }
+    .review-item {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,.03);
+    }
+    .review-item .line1 {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .review-item .small { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="screenHome">
+      <div class="top">
+        <div class="title">
+          <h1>10 verbi irregolari al presente</h1>
+          <p>Scegli un verbo. Vedrai la coniugazione per 10 secondi, poi inizierà automaticamente un esercizio di 10 frasi. Tempo dell'esercizio: 100 secondi.</p>
+        </div>
+        <div class="pill">⏱️ 10 s + 100 s</div>
+      </div>
+      <div class="grid" id="verbGrid"></div>
+    </div>
+
+    <div class="card hidden" id="screenPreview">
+      <div class="top">
+        <div class="title">
+          <h2>Coniugazione del verbo</h2>
+          <p>Memorizza le forme. L'esercizio inizierà automaticamente.</p>
+        </div>
+        <div class="pill">⏳ <span id="previewTimer">10</span> s</div>
+      </div>
+      <div class="panel">
+        <div class="bigverb" id="verbTitle"></div>
+        <div class="sub">Presente indicativo</div>
+        <div class="conj-grid" id="conjGrid"></div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="screenQuiz">
+      <div class="top">
+        <div class="title">
+          <h2 id="quizVerbTitle"></h2>
+          <p id="quizMeta"></p>
+        </div>
+        <div class="pill">⏱️ <span id="quizTimer">100</span> s</div>
+      </div>
+
+      <div class="progress"><div class="bar" id="quizBar"></div></div>
+
+      <div class="panel">
+        <div class="meta" id="questionCount"></div>
+        <div class="question" id="questionText"></div>
+        <div class="opts" id="optionsBox"></div>
+
+        <div class="actions">
+          <button class="nav" id="btnPrev">Indietro</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="nav" id="btnClear">Cancella</button>
+            <button class="nav" id="btnNext">Avanti</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="screenResult">
+      <div class="top">
+        <div class="title">
+          <h2>Risultato</h2>
+          <p id="resultVerb"></p>
+        </div>
+        <div class="pill">✅ Fine</div>
+      </div>
+      <div class="panel">
+        <div class="score" id="scoreBox"></div>
+        <div class="sub" id="scoreNote"></div>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <h3>Correzione</h3>
+        <div id="reviewBox"></div>
+      </div>
+      <div class="actions">
+        <button class="nav" id="btnBackHome">Scegli un altro verbo</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DATA = {"verbs": [{"inf": "andare", "conj": {"io": "vado", "tu": "vai", "lui/lei": "va", "noi": "andiamo", "voi": "andate", "loro": "vanno"}, "questions": [{"text": "Io ____ a scuola ogni mattina.", "options": ["vado", "vanno", "vai"], "answer": "vado"}, {"text": "Tu ____ in centro oggi?", "options": ["vai", "va", "andiamo"], "answer": "vai"}, {"text": "Luca ____ al lavoro in autobus.", "options": ["va", "vado", "vanno"], "answer": "va"}, {"text": "Noi ____ al supermercato adesso.", "options": ["andate", "andiamo", "vanno"], "answer": "andiamo"}, {"text": "Voi ____ a casa a piedi.", "options": ["andate", "vanno", "vai"], "answer": "andate"}, {"text": "Maria e Paolo ____ in palestra.", "options": ["va", "vanno", "andiamo"], "answer": "vanno"}, {"text": "Io ____ a Roma domani.", "options": ["vai", "vado", "va"], "answer": "vado"}, {"text": "Tu ____ al bar con Sara.", "options": ["vai", "vanno", "andate"], "answer": "vai"}, {"text": "Lei ____ in ufficio alle otto.", "options": ["va", "vado", "vai"], "answer": "va"}, {"text": "Noi ____ al cinema stasera.", "options": ["andiamo", "andate", "vanno"], "answer": "andiamo"}]}, {"inf": "venire", "conj": {"io": "vengo", "tu": "vieni", "lui/lei": "viene", "noi": "veniamo", "voi": "venite", "loro": "vengono"}, "questions": [{"text": "Io ____ con te oggi.", "options": ["vengo", "vieni", "viene"], "answer": "vengo"}, {"text": "Tu ____ a casa mia stasera?", "options": ["venite", "vieni", "vengo"], "answer": "vieni"}, {"text": "Giulia ____ con noi al parco.", "options": ["viene", "vengo", "vengono"], "answer": "viene"}, {"text": "Noi ____ in treno domani.", "options": ["veniamo", "venite", "vado"], "answer": "veniamo"}, {"text": "Voi ____ alla festa sabato.", "options": ["venite", "vieni", "vengono"], "answer": "venite"}, {"text": "I miei amici ____ qui dopo pranzo.", "options": ["viene", "vengono", "veniamo"], "answer": "vengono"}, {"text": "Io ____ subito.", "options": ["vengo", "vieni", "venite"], "answer": "vengo"}, {"text": "Tu ____ in ufficio con Marta.", "options": ["viene", "vieni", "vengono"], "answer": "vieni"}, {"text": "Lui ____ a piedi.", "options": ["viene", "vado", "veniamo"], "answer": "viene"}, {"text": "Noi ____ da Milano.", "options": ["veniamo", "venite", "vengono"], "answer": "veniamo"}]}, {"inf": "fare", "conj": {"io": "faccio", "tu": "fai", "lui/lei": "fa", "noi": "facciamo", "voi": "fate", "loro": "fanno"}, "questions": [{"text": "Io ____ i compiti dopo cena.", "options": ["faccio", "fai", "fa"], "answer": "faccio"}, {"text": "Tu ____ colazione alle sette.", "options": ["fai", "fanno", "facciamo"], "answer": "fai"}, {"text": "Paolo ____ sport ogni giorno.", "options": ["fa", "faccio", "fate"], "answer": "fa"}, {"text": "Noi ____ una pausa adesso.", "options": ["fate", "facciamo", "fanno"], "answer": "facciamo"}, {"text": "Voi ____ una foto qui.", "options": ["fate", "fai", "fa"], "answer": "fate"}, {"text": "Loro ____ un corso di italiano.", "options": ["fanno", "fa", "facciamo"], "answer": "fanno"}, {"text": "Io ____ il letto la mattina.", "options": ["faccio", "fate", "fanno"], "answer": "faccio"}, {"text": "Tu ____ una domanda al professore.", "options": ["fai", "fa", "faccio"], "answer": "fai"}, {"text": "Lei ____ una torta molto buona.", "options": ["fa", "fanno", "fate"], "answer": "fa"}, {"text": "Noi ____ spesa il sabato.", "options": ["facciamo", "fate", "fa"], "answer": "facciamo"}]}, {"inf": "dire", "conj": {"io": "dico", "tu": "dici", "lui/lei": "dice", "noi": "diciamo", "voi": "dite", "loro": "dicono"}, "questions": [{"text": "Io ____ sempre la verità.", "options": ["dico", "dice", "dici"], "answer": "dico"}, {"text": "Tu ____ il tuo nome, per favore.", "options": ["dici", "dite", "dico"], "answer": "dici"}, {"text": "Luca ____ una parola nuova.", "options": ["dice", "dicono", "dico"], "answer": "dice"}, {"text": "Noi ____ tutto al professore.", "options": ["diciamo", "dite", "dice"], "answer": "diciamo"}, {"text": "Voi ____ buongiorno alla maestra.", "options": ["dite", "dici", "dicono"], "answer": "dite"}, {"text": "Loro ____ sempre la stessa cosa.", "options": ["dicono", "dice", "diciamo"], "answer": "dicono"}, {"text": "Io ____ ciao a Marco.", "options": ["dico", "dici", "dice"], "answer": "dico"}, {"text": "Tu ____ no oggi.", "options": ["dici", "dite", "dicono"], "answer": "dici"}, {"text": "Lei ____ una frase in italiano.", "options": ["dice", "dico", "dici"], "answer": "dice"}, {"text": "Noi ____ grazie a tutti.", "options": ["diciamo", "dicono", "dite"], "answer": "diciamo"}]}, {"inf": "uscire", "conj": {"io": "esco", "tu": "esci", "lui/lei": "esce", "noi": "usciamo", "voi": "uscite", "loro": "escono"}, "questions": [{"text": "Io ____ di casa alle otto.", "options": ["esco", "esci", "esce"], "answer": "esco"}, {"text": "Tu ____ con gli amici stasera?", "options": ["esci", "esco", "usciamo"], "answer": "esci"}, {"text": "Marco ____ presto oggi.", "options": ["esce", "escono", "esco"], "answer": "esce"}, {"text": "Noi ____ dopo la lezione.", "options": ["usciamo", "uscite", "escono"], "answer": "usciamo"}, {"text": "Voi ____ dalla scuola a mezzogiorno.", "options": ["uscite", "esce", "esci"], "answer": "uscite"}, {"text": "Loro ____ insieme ogni sabato.", "options": ["escono", "esce", "usciamo"], "answer": "escono"}, {"text": "Io ____ con Sara.", "options": ["esco", "esce", "escono"], "answer": "esco"}, {"text": "Tu ____ dall'ufficio tardi.", "options": ["esci", "uscite", "esco"], "answer": "esci"}, {"text": "Lei ____ adesso.", "options": ["esce", "escono", "usciamo"], "answer": "esce"}, {"text": "Noi ____ dal cinema alle undici.", "options": ["usciamo", "esci", "esce"], "answer": "usciamo"}]}, {"inf": "bere", "conj": {"io": "bevo", "tu": "bevi", "lui/lei": "beve", "noi": "beviamo", "voi": "bevete", "loro": "bevono"}, "questions": [{"text": "Io ____ acqua a pranzo.", "options": ["bevo", "bevi", "beve"], "answer": "bevo"}, {"text": "Tu ____ un caffè al mattino.", "options": ["bevi", "bevete", "bevo"], "answer": "bevi"}, {"text": "Luca ____ tè caldo.", "options": ["beve", "bevono", "bevo"], "answer": "beve"}, {"text": "Noi ____ succo d'arancia.", "options": ["beviamo", "bevete", "bevono"], "answer": "beviamo"}, {"text": "Voi ____ latte la sera.", "options": ["bevete", "beve", "bevi"], "answer": "bevete"}, {"text": "Loro ____ molta acqua.", "options": ["bevono", "beve", "beviamo"], "answer": "bevono"}, {"text": "Io ____ solo acqua.", "options": ["bevo", "beve", "bevete"], "answer": "bevo"}, {"text": "Tu ____ una bibita fredda.", "options": ["bevi", "beve", "bevono"], "answer": "bevi"}, {"text": "Lei ____ caffè senza zucchero.", "options": ["beve", "bevo", "bevete"], "answer": "beve"}, {"text": "Noi ____ tè al limone.", "options": ["beviamo", "bevono", "bevete"], "answer": "beviamo"}]}, {"inf": "stare", "conj": {"io": "sto", "tu": "stai", "lui/lei": "sta", "noi": "stiamo", "voi": "state", "loro": "stanno"}, "questions": [{"text": "Io ____ bene oggi.", "options": ["sto", "stai", "sta"], "answer": "sto"}, {"text": "Tu ____ a casa adesso?", "options": ["stai", "sta", "sto"], "answer": "stai"}, {"text": "Marta ____ in cucina.", "options": ["sta", "stanno", "stai"], "answer": "sta"}, {"text": "Noi ____ molto bene qui.", "options": ["stiamo", "state", "stanno"], "answer": "stiamo"}, {"text": "Voi ____ in classe.", "options": ["state", "sta", "stai"], "answer": "state"}, {"text": "Loro ____ al mare in agosto.", "options": ["stanno", "sta", "stiamo"], "answer": "stanno"}, {"text": "Io ____ a letto.", "options": ["sto", "stai", "stanno"], "answer": "sto"}, {"text": "Tu ____ tranquillo oggi.", "options": ["stai", "sta", "stiamo"], "answer": "stai"}, {"text": "Lei ____ male oggi.", "options": ["sta", "stai", "stanno"], "answer": "sta"}, {"text": "Noi ____ in ufficio fino alle cinque.", "options": ["stiamo", "state", "sta"], "answer": "stiamo"}]}, {"inf": "potere", "conj": {"io": "posso", "tu": "puoi", "lui/lei": "può", "noi": "possiamo", "voi": "potete", "loro": "possono"}, "questions": [{"text": "Io ____ entrare?", "options": ["posso", "puoi", "può"], "answer": "posso"}, {"text": "Tu ____ aiutarmi oggi?", "options": ["puoi", "potete", "posso"], "answer": "puoi"}, {"text": "Luca non ____ venire.", "options": ["può", "posso", "possono"], "answer": "può"}, {"text": "Noi ____ studiare qui.", "options": ["possiamo", "potete", "può"], "answer": "possiamo"}, {"text": "Voi ____ aspettare cinque minuti?", "options": ["potete", "puoi", "possono"], "answer": "potete"}, {"text": "Loro non ____ uscire adesso.", "options": ["possono", "può", "possiamo"], "answer": "possono"}, {"text": "Io ____ parlare con te.", "options": ["posso", "puoi", "può"], "answer": "posso"}, {"text": "Tu ____ aprire la finestra?", "options": ["puoi", "potete", "possiamo"], "answer": "puoi"}, {"text": "Lei ____ leggere il testo.", "options": ["può", "posso", "possono"], "answer": "può"}, {"text": "Noi ____ finire presto.", "options": ["possiamo", "potete", "può"], "answer": "possiamo"}]}, {"inf": "volere", "conj": {"io": "voglio", "tu": "vuoi", "lui/lei": "vuole", "noi": "vogliamo", "voi": "volete", "loro": "vogliono"}, "questions": [{"text": "Io ____ un gelato.", "options": ["voglio", "vuoi", "vuole"], "answer": "voglio"}, {"text": "Tu ____ un caffè?", "options": ["vuoi", "voglio", "vogliono"], "answer": "vuoi"}, {"text": "Marco ____ studiare italiano.", "options": ["vuole", "voglio", "volete"], "answer": "vuole"}, {"text": "Noi ____ andare al parco.", "options": ["vogliamo", "volete", "vogliono"], "answer": "vogliamo"}, {"text": "Voi ____ mangiare ora?", "options": ["volete", "vuoi", "vuole"], "answer": "volete"}, {"text": "Loro ____ vedere un film.", "options": ["vogliono", "vuole", "vogliamo"], "answer": "vogliono"}, {"text": "Io ____ parlare con la professoressa.", "options": ["voglio", "vuoi", "vuole"], "answer": "voglio"}, {"text": "Tu non ____ uscire.", "options": ["vuoi", "volete", "vogliono"], "answer": "vuoi"}, {"text": "Lei ____ un po' d'acqua.", "options": ["vuole", "voglio", "vuoi"], "answer": "vuole"}, {"text": "Noi ____ una pausa.", "options": ["vogliamo", "volete", "vuole"], "answer": "vogliamo"}]}, {"inf": "dovere", "conj": {"io": "devo", "tu": "devi", "lui/lei": "deve", "noi": "dobbiamo", "voi": "dovete", "loro": "devono"}, "questions": [{"text": "Io ____ studiare oggi.", "options": ["devo", "devi", "deve"], "answer": "devo"}, {"text": "Tu ____ andare a scuola.", "options": ["devi", "devo", "devono"], "answer": "devi"}, {"text": "Luca ____ lavorare domani.", "options": ["deve", "devo", "dovete"], "answer": "deve"}, {"text": "Noi ____ parlare italiano in classe.", "options": ["dobbiamo", "dovete", "devono"], "answer": "dobbiamo"}, {"text": "Voi ____ fare i compiti.", "options": ["dovete", "devi", "deve"], "answer": "dovete"}, {"text": "Loro ____ partire presto.", "options": ["devono", "deve", "dobbiamo"], "answer": "devono"}, {"text": "Io ____ telefonare a casa.", "options": ["devo", "deve", "devi"], "answer": "devo"}, {"text": "Tu ____ aspettare qui.", "options": ["devi", "dovete", "devono"], "answer": "devi"}, {"text": "Lei ____ comprare il pane.", "options": ["deve", "devo", "devi"], "answer": "deve"}, {"text": "Noi ____ arrivare in tempo.", "options": ["dobbiamo", "dovete", "deve"], "answer": "dobbiamo"}]}], "previewSeconds": 10, "quizSeconds": 100};
+
+const $ = (id) => document.getElementById(id);
+
+let app = {
+  selected: null,
+  previewLeft: DATA.previewSeconds,
+  quizLeft: DATA.quizSeconds,
+  qIndex: 0,
+  answers: {},
+  previewInt: null,
+  quizInt: null
+};
+
+function esc(s) {
+  return (s ?? "").toString()
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function show(screenId) {
+  ["screenHome","screenPreview","screenQuiz","screenResult"].forEach(id => {
+    $(id).classList.toggle("hidden", id !== screenId);
+  });
+}
+
+function renderHome() {
+  $("verbGrid").innerHTML = DATA.verbs.map((v, i) => `
+    <button class="verb-btn" data-index="${i}">
+      <div><strong>${esc(v.inf)}</strong></div>
+      <div class="small">10 frasi • livello A1</div>
+    </button>
+  `).join("");
+
+  [...document.querySelectorAll(".verb-btn")].forEach(btn => {
+    btn.onclick = () => startPreview(Number(btn.dataset.index));
+  });
+}
+
+function startPreview(index) {
+  stopTimers();
+  app.selected = DATA.verbs[index];
+  app.previewLeft = DATA.previewSeconds;
+  app.qIndex = 0;
+  app.answers = {};
+
+  $("verbTitle").textContent = app.selected.inf;
+  $("previewTimer").textContent = app.previewLeft;
+
+  const order = ["io","tu","lui/lei","noi","voi","loro"];
+  $("conjGrid").innerHTML = order.map(p => `
+    <div class="cell">
+      <div class="label">${esc(p)}</div>
+      <div class="value">${esc(app.selected.conj[p])}</div>
+    </div>
+  `).join("");
+
+  show("screenPreview");
+
+  app.previewInt = setInterval(() => {
+    app.previewLeft--;
+    $("previewTimer").textContent = app.previewLeft;
+    if (app.previewLeft <= 0) {
+      stopPreviewTimer();
+      startQuiz();
+    }
+  }, 1000);
+}
+
+function startQuiz() {
+  app.quizLeft = DATA.quizSeconds;
+  app.qIndex = 0;
+  $("quizVerbTitle").textContent = "Verbo: " + app.selected.inf;
+  $("quizMeta").textContent = "Scegli la forma corretta. L'esercizio termina automaticamente allo scadere del tempo.";
+  $("quizTimer").textContent = app.quizLeft;
+  show("screenQuiz");
+  renderQuestion();
+
+  app.quizInt = setInterval(() => {
+    app.quizLeft--;
+    $("quizTimer").textContent = app.quizLeft;
+    if (app.quizLeft <= 0) {
+      stopQuizTimer();
+      finishQuiz();
+    }
+  }, 1000);
+}
+
+function renderQuestion() {
+  const q = app.selected.questions[app.qIndex];
+  $("questionCount").textContent = "Domanda " + (app.qIndex + 1) + " di " + app.selected.questions.length;
+  $("questionText").textContent = q.text;
+  $("quizBar").style.width = ((app.qIndex) / (app.selected.questions.length - 1) * 100) + "%";
+  $("btnPrev").disabled = app.qIndex === 0;
+  $("btnNext").textContent = (app.qIndex === app.selected.questions.length - 1) ? "Consegna" : "Avanti";
+
+  const saved = app.answers[q.text];
+  $("optionsBox").innerHTML = q.options.map(opt => {
+    const checked = saved === opt ? "checked" : "";
+    return `
+      <label class="opt">
+        <input type="radio" name="opt" value="${esc(opt)}" ${checked}>
+        <span>${esc(opt)}</span>
+      </label>
+    `;
+  }).join("");
+
+  $("optionsBox").onchange = saveAnswer;
+}
+
+function saveAnswer() {
+  const q = app.selected.questions[app.qIndex];
+  const picked = document.querySelector('input[name="opt"]:checked');
+  if (picked) app.answers[q.text] = picked.value;
+}
+
+function clearAnswer() {
+  const q = app.selected.questions[app.qIndex];
+  delete app.answers[q.text];
+  const picked = document.querySelector('input[name="opt"]:checked');
+  if (picked) picked.checked = false;
+}
+
+function nextQuestion() {
+  saveAnswer();
+  if (app.qIndex === app.selected.questions.length - 1) {
+    finishQuiz();
+    return;
+  }
+  app.qIndex++;
+  renderQuestion();
+}
+
+function prevQuestion() {
+  saveAnswer();
+  app.qIndex--;
+  renderQuestion();
+}
+
+function finishQuiz() {
+  stopTimers();
+  show("screenResult");
+  $("resultVerb").textContent = "Verbo scelto: " + app.selected.inf;
+
+  let correct = 0;
+  app.selected.questions.forEach(q => {
+    if (app.answers[q.text] === q.answer) correct++;
+  });
+
+  $("scoreBox").innerHTML = `Risposte corrette: <span class="${correct >= 6 ? 'good' : 'bad'}"><b>${correct}</b> / 10</span>`;
+  $("scoreNote").textContent = "La correzione appare automaticamente qui sotto.";
+
+  const wrong = app.selected.questions.filter(q => app.answers[q.text] !== q.answer);
+  $("reviewBox").innerHTML = wrong.length
+    ? wrong.map(q => `
+        <div class="review-item">
+          <div class="line1">
+            <div><strong>${esc(q.text)}</strong></div>
+            <div class="good">Corretta: <strong>${esc(q.answer)}</strong></div>
+          </div>
+          <div class="small">La tua risposta: <span class="bad"><strong>${esc(app.answers[q.text] ?? "—")}</strong></span></div>
+        </div>
+      `).join("")
+    : `<div class="review-item"><div class="good"><strong>Perfetto! 10/10.</strong></div></div>`;
+}
+
+function stopPreviewTimer() {
+  if (app.previewInt) clearInterval(app.previewInt);
+  app.previewInt = null;
+}
+
+function stopQuizTimer() {
+  if (app.quizInt) clearInterval(app.quizInt);
+  app.quizInt = null;
+}
+
+function stopTimers() {
+  stopPreviewTimer();
+  stopQuizTimer();
+}
+
+$("btnPrev").onclick = prevQuestion;
+$("btnNext").onclick = nextQuestion;
+$("btnClear").onclick = clearAnswer;
+$("btnBackHome").onclick = () => {
+  stopTimers();
+  show("screenHome");
+};
+
+renderHome();
+</script>
+</body>
+</html>
